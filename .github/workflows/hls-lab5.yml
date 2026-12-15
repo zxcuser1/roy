@@ -1,0 +1,23 @@
+name: HLS Lab 5 Windows
+on:
+  push:
+    paths:
+      - 'hls-lab5/**'
+      - '.github/workflows/hls-lab5.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64
+      - working-directory: hls-lab5
+        run: |
+          x86_64-w64-mingw32-g++ -O3 -std=c++17 -static lab5_z0_single.cpp lab5_z0_tb_sw.cpp -o lab5_z0_single.exe
+          x86_64-w64-mingw32-g++ -O3 -std=c++17 -static -fopenmp lab5_z0_openmp.cpp lab5_z0_tb_sw.cpp -o lab5_z0_openmp.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab5-windows-x64
+          path: hls-lab5/*.exe
